@@ -1,0 +1,24 @@
+{
+  "name": "wasabil-facturacion",
+  "displayName": "Wasabil – Facturación electrónica Chile",
+  "version": "0.1.0",
+  "description": "Facturación electrónica y gestión tributaria chilena (DTE, SII) desde Claude: conector MCP de Wasabil más skills para operar la cuenta y para integrar la API en tu app.",
+  "author": {
+    "name": "Wasabil",
+    "url": "https://wasabil.com"
+  },
+  "homepage": "https://wasabil.com/developers/",
+  "repository": "https://github.com/Wasabil-llc/wasabil-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "chile",
+    "facturacion-electronica",
+    "dte",
+    "sii",
+    "boleta",
+    "factura",
+    "mcp",
+    "invoicing"
+  ],
+  "privacyPolicyUrl": "https://wasabil.com/politicas-de-privacidad/"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "wasabil",
+  "description": "Plugins de Wasabil para Claude: facturación electrónica chilena (DTE, SII).",
+  "owner": {
+    "name": "Wasabil",
+    "url": "https://wasabil.com"
+  },
+  "plugins": [
+    {
+      "name": "wasabil-facturacion",
+      "source": "./",
+      "description": "Conector MCP de Wasabil y skills para emitir y consultar documentos tributarios electrónicos (boletas, facturas, notas de crédito, guías de despacho) y para integrar la API en tu app."
+    }
+  ]
+}
