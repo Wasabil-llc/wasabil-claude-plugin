@@ -8,7 +8,7 @@
 
 | Componente | Qué hace |
 | --- | --- |
-| `.mcp.json` | Registra el conector remoto de Wasabil (más de 90 herramientas, OAuth 2.1 con PKCE; no se comparten credenciales con el agente). |
+| `.mcp.json` | Registra el conector remoto de Wasabil (más de 90 herramientas, OAuth 2.0 con PKCE; no se comparten credenciales con el agente). |
 | skill `wasabil-facturacion` | Guía para emitir y consultar documentos, clientes, proveedores, reportes y conciliación desde el conector. |
 | skill `wasabil-dte-api` | Guía para escribir código que emite DTE con la API REST: token, sandbox, idempotencia, estados y webhooks. |
 
@@ -34,8 +34,8 @@ En Claude.ai: Personalizar → Conectores → Agregar conector personalizado →
 ## Requisitos / Requirements
 
 - Una cuenta de Wasabil (https://wasabil.com).
-- Para probar sin emitir documentos reales, crea en Wasabil una empresa sandbox con el RUT `99999999-K`. Ahí los documentos se simulan (folio, XML y PDF de prueba).
-- **EN** · To test without issuing real documents, create a sandbox company with the RUT `99999999-K`; documents there are simulated (test folio, XML and PDF).
+- Para probar sin emitir documentos reales, crea en Wasabil una empresa sandbox con el RUT `99999999-K`. El sandbox funciona igual que el ambiente de certificación, pero no envía nada al SII; los documentos se simulan (folio, XML y PDF de prueba). La empresa sandbox se borra sola a los 20 días de creada: cuando pase, crea otra con el mismo RUT y genera un token nuevo.
+- **EN** · To test without issuing real documents, create a sandbox company with the RUT `99999999-K`. The sandbox works like the certification environment but sends nothing to the SII; documents are simulated (test folio, XML and PDF). The sandbox company is deleted automatically 20 days after it is created: when that happens, create another one with the same RUT and generate a new token.
 
 
 ## Primeros pasos / First steps
@@ -62,8 +62,8 @@ Prueba con prompts como:
 
 ## Producción y partners / Going to production and partners
 
-**ES** · Cuando tu integración funciona en el sandbox, Wasabil se hace cargo de todo el proceso de certificación para que emitas documentos reales. El flujo de onboarding y certificación de Wasabil se puede embeber dentro de tu propia app; el equipo de Wasabil te acompaña para integrarlo. Si quieres un acuerdo comercial o de revenue share, conversa con el equipo de Wasabil en https://wasabil.com/contacto/ o https://partners.wasabil.com.
+**ES** · Cuando tu integración funciona en el sandbox, Wasabil hace la certificación ante el SII de la empresa que va a emitir documentos reales. En algunos casos el SII pide un trámite que solo puede hacer el representante legal de esa empresa, como darle permiso de firma en el sitio del SII. Si tu app atiende a otras empresas, cada una conecta la suya con el flujo de Wasabil (app de partners, modo `connect`): desde tu app la mandas a Wasabil, crea su cuenta y su empresa, elige con qué factura y vuelve a tu app. Si necesitas algo más integrado, o quieres un acuerdo comercial o de revenue share, conversa con el equipo de Wasabil en https://wasabil.com/contacto/ o https://partners.wasabil.com.
 
-**EN** · Once your integration works in the sandbox, Wasabil handles the whole certification process so you can issue real documents. Wasabil's onboarding and certification flow can be embedded inside your own app; the Wasabil team will help you integrate it. If you would like a commercial agreement or revenue share, talk to the Wasabil team at https://wasabil.com/contacto/ or https://partners.wasabil.com.
+**EN** · Once your integration works in the sandbox, Wasabil handles the SII certification of the company that will issue real documents. In some cases the SII asks for a step that only that company's legal representative can take, such as granting signing permission on the SII website. If your app serves other companies, each one connects its own through Wasabil's flow (partner app, `connect` mode): your app sends them to Wasabil, they create their account and company, choose how they invoice and come back to your app. If you need something more integrated, or would like a commercial agreement or revenue share, talk to the Wasabil team at https://wasabil.com/contacto/ or https://partners.wasabil.com.
 
 Licencia / License: MIT.

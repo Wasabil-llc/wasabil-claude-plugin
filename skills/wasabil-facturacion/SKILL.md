@@ -11,7 +11,7 @@ Esta skill es para **operar** una empresa que ya está en Wasabil usando las her
 
 1. Verifica que el conector esté conectado (`/mcp` en Claude Code). Si pide autenticación, el usuario inicia sesión en Wasabil y autoriza **una empresa**; no pidas ni guardes contraseñas ni tokens.
 2. Llama a `whoami` para saber qué usuario y qué empresa están autorizados, y dilo en una línea («Estoy operando sobre la empresa X, RUT Y»). Todas las herramientas actúan solo sobre esa empresa.
-3. Si la empresa es una de pruebas (sandbox, RUT `99999999-K`), los documentos son simulados. Si no lo es, trata cada emisión como real.
+3. Si la empresa es una de pruebas (sandbox, RUT `99999999-K`), funciona igual que el ambiente de certificación, pero no envía nada al SII: los documentos se simulan. Si no lo es, trata cada emisión como real.
 
 ## Herramientas que existen (verificadas)
 
@@ -28,7 +28,7 @@ El conector tiene más de 90 herramientas; esta lista no es completa. Pide la li
 - **Emitir consume un folio y no se puede deshacer.** Antes de cualquier `create_*` que emita, muestra al usuario un resumen (tipo de documento, receptor con RUT, líneas, montos neto, IVA y total) y espera su confirmación explícita. Sin confirmación, usa `calculate_document` o crea el documento sin emitirlo, si la herramienta lo permite.
 - Pide los datos que falten (RUT del receptor, líneas, forma de pago en facturas: contado o crédito). No los inventes.
 - Para el receptor, busca primero con `find_clients`; si no existe, `get_sii_pub` sirve para completar razón social, giro y dirección públicos a partir del RUT.
-- La emisión es asíncrona: el documento queda en «Procesando» hasta que el SII responde. Después consulta el estado con `get_documents` en vez de asumir que salió bien.
+- La emisión es asíncrona: el documento queda en «Procesando» hasta que el SII responde. En sandbox no pasa solo a «Emitido»: se simula con *Acciones → Marcar como Emitido* en la pantalla de documentos. Después consulta el estado con `get_documents` en vez de asumir que salió bien.
 - Si una herramienta devuelve un error de validación, explica el campo en lenguaje simple y corrige solo lo que el usuario confirme.
 - Los montos son en pesos chilenos (CLP) salvo documentos de exportación. Muestra siempre el neto, el IVA y el total.
 
