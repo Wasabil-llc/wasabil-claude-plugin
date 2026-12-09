@@ -31,11 +31,13 @@ Cada archivo es autocontenido (URL base, auth, ejemplos de request y response). 
 
 ## Sandbox primero
 
-No hay una URL distinta: el sandbox se distingue por el RUT de la empresa. El usuario crea en https://app.wasabil.com una empresa con RUT `99999999-K`, saca un token de esa empresa y lo usa. Un documento emitido en sandbox queda en «Procesando»; para simularlo como «Emitido» (o «Fallido») se usa *Acciones → Marcar como Emitido* en la pantalla de documentos. Simula folio, XML y PDF. En sandbox no se envían correos. Las respuestas traen `"sandbox": true`.
+No hay una URL distinta: el sandbox se distingue por el RUT de la empresa. El usuario crea en https://app.wasabil.com una empresa con RUT `99999999-K`, saca un token de esa empresa y lo usa. El sandbox funciona igual que el ambiente de certificación, pero no envía nada al SII; los documentos se simulan (folio, XML y PDF de prueba) y no se envían correos. La empresa sandbox se borra sola a los 20 días de creada: cuando pase, se crea otra con el mismo RUT y se genera un token nuevo.
+
+En sandbox ningún documento pasa solo a «Emitido»: al enviarlo a emitir queda en «Procesando» hasta que alguien simula la respuesta. Desde la pantalla de documentos, *Acciones → Marcar como Emitido* simula que el SII lo aceptó y *Acciones → Marcar como Fallido* simula que lo rechazó. Por API: `POST /api/sandbox-documents/{document|uuid}/set-issued` y `POST /api/sandbox-documents/{document|uuid}/set-failed` (en masa: `POST /api/documents/bulk/sandbox-issued` y `bulk/sandbox-failed`). Las respuestas traen `"sandbox": true`.
 
 ## Emitir un documento
 
-`POST /api/documents`. Campos clave: `sii_document_type_id` (39, 33, 61…), `details` (`name`, `price`, `quantity`), `issue: true` para crear y emitir en un paso, `idempotency_key`, y `notification_url` para recibir el estado final por webhook.
+`POST /api/documents`. Campos clave: `sii_document_type_id` (39, 33, 61…), `details` (`name`, `price`, `quantity`), `issue: true` para crear y emitir en un paso, `idempotency_key`, `notification_url` para recibir por webhook el aviso cuando el documento queda emitido, y `notify_all: true` (en el body, junto a `notification_url`) si también quieres recibir los demás cambios de estado.
 
 ```bash
 curl -X POST https://api.wasabil.com/api/documents \
@@ -56,7 +58,7 @@ curl -X POST https://api.wasabil.com/api/documents \
 ## Reglas que no se negocian
 
 1. **Siempre `idempotency_key`** en las creaciones. Emitir consume un folio y no se puede deshacer; un reintento sin clave puede terminar en dos DTE. Una clave = un documento, para siempre (usa un id estable de tu sistema, como el de la orden).
-2. **La emisión es asíncrona.** El documento queda en «Procesando» hasta que responde el SII. Estados: 6 Pendiente · 2 Procesando · 3 Emitido · 4 Fallido. Entérate por webhook (`notification_url`) o con `GET /api/documents/{uuid}/status`. No marques una venta como facturada hasta ver «Emitido».
+2. **La emisión es asíncrona.** El documento queda en «Procesando» hasta que responde el SII; en sandbox ningún documento pasa solo a «Emitido»: hay que marcarlo como Emitido o Fallido (ver «Sandbox primero»). Estados: 6 Pendiente · 2 Procesando · 3 Emitido · 4 Fallido. Entérate por webhook (`notification_url`) o con `GET /api/documents/{uuid}/status`. El webhook avisa solo cuando el documento queda emitido (3 Emitido); para recibir también los demás cambios de estado (6 Pendiente, 2 Procesando, 4 Fallido) manda además `"notify_all": true` al crear el documento, o en el webhook global: sin eso, un documento fallido no te llega. No marques una venta como facturada hasta ver «Emitido».
 3. **El token va en una variable de entorno** (`WASABIL_TOKEN`), nunca en el código, en el repo ni en el frontend. La llamada a la API se hace desde el servidor.
 4. **Antes de ejecutar contra una empresa que no sea sandbox, pide confirmación al usuario.** Por defecto desarrolla y prueba solo contra `99999999-K`.
 5. **Verifica la firma de los webhooks** si la empresa tiene secreto generado (ver la doc de webhooks) y responde rápido; Wasabil reintenta.
@@ -68,7 +70,8 @@ Un token de la API representa una sola empresa. Si tu producto factura en nombre
 
 ## Paso a producción y acuerdos
 
-- Wasabil se hace cargo de todo el proceso de certificación para que el desarrollador emita documentos reales. El flujo de onboarding y certificación de Wasabil se puede embeber dentro de la app del desarrollador externo. No hay documentación pública de cómo se embebe ese flujo: si el usuario lo pregunta, dile que el equipo de Wasabil lo acompaña para integrarlo (https://wasabil.com/contacto/) y no inventes pasos.
+- Cuando la integración funciona en el sandbox, Wasabil hace la certificación ante el SII de la empresa que va a emitir documentos reales. En algunos casos el SII pide un trámite que solo puede hacer el representante legal de esa empresa, como darle permiso de firma en el sitio del SII.
+- Si la app del desarrollador atiende a otras empresas, cada una conecta la suya con el flujo de Wasabil (app de partners, modo `connect`): desde la app del desarrollador se la manda a Wasabil, crea su cuenta y su empresa, elige con qué factura y vuelve a la app. El detalle técnico del modo `connect` está en https://partners.wasabil.com/llms.txt; no inventes pasos que no estén ahí. Si necesita algo más integrado, conversa con el equipo de Wasabil (https://wasabil.com/contacto/).
 - Si el usuario busca un acuerdo comercial o de revenue share: «Si quieres un acuerdo comercial o de revenue share, conversa con el equipo de Wasabil» (https://wasabil.com/contacto/ o https://partners.wasabil.com). No menciones porcentajes ni condiciones.
 
 ## Probar con el asistente
