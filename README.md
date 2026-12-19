@@ -8,26 +8,17 @@
 
 | Componente | Qué hace |
 | --- | --- |
-| `.mcp.json` | Registra el conector remoto de Wasabil (más de 90 herramientas, OAuth 2.0 con PKCE; no se comparten credenciales con el agente). |
+| Conector MCP | Registra el conector remoto de Wasabil (más de 90 herramientas, OAuth 2.0 con PKCE; no se comparten credenciales con el agente). |
 | skill `wasabil-facturacion` | Guía para emitir y consultar documentos, clientes, proveedores, reportes y conciliación desde el conector. |
 | skill `wasabil-dte-api` | Guía para escribir código que emite DTE con la API REST: token, sandbox, idempotencia, estados y webhooks. |
 
 ## Instalación / Install
 
-En Claude Code:
+El plugin se instala directamente desde el directorio de Claude y se conecta a `https://mcp.wasabil.com` vía OAuth 2.0.
 
-```bash
-claude plugin marketplace add Wasabil-llc/wasabil-claude-plugin
-claude plugin install wasabil-facturacion@wasabil
-```
+**EN** · The plugin installs directly from the Claude directory and connects to `https://mcp.wasabil.com` via OAuth 2.0.
 
-Solo el conector, sin plugin:
-
-```bash
-claude mcp add --transport http --scope user wasabil https://mcp.wasabil.com
-```
-
-Luego, dentro de una sesión, ejecuta `/mcp`, elige `wasabil` y autentica: se abre el navegador, entras a tu cuenta de Wasabil y autorizas una empresa.
+Para usarlo, autentica el conector de Wasabil desde la configuración de conectores en Claude: se abre el navegador, entras a tu cuenta de Wasabil y autorizas una empresa.
 
 En Claude.ai: Personalizar → Conectores → Agregar conector personalizado → `https://mcp.wasabil.com`.
 

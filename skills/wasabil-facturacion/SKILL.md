@@ -9,7 +9,7 @@ Esta skill es para **operar** una empresa que ya está en Wasabil usando las her
 
 ## Antes de empezar
 
-1. Verifica que el conector esté conectado (`/mcp` en Claude Code). Si pide autenticación, el usuario inicia sesión en Wasabil y autoriza **una empresa**; no pidas ni guardes contraseñas ni tokens.
+1. Verifica que el conector de Wasabil esté autenticado desde la configuración de conectores en Claude. Si pide autenticación, el usuario inicia sesión en Wasabil y autoriza **una empresa**; no pidas ni guardes contraseñas ni tokens.
 2. Llama a `whoami` para saber qué usuario y qué empresa están autorizados, y dilo en una línea («Estoy operando sobre la empresa X, RUT Y»). Todas las herramientas actúan solo sobre esa empresa.
 3. Si la empresa es una de pruebas (sandbox, RUT `99999999-K`), funciona igual que el ambiente de certificación, pero no envía nada al SII: los documentos se simulan. Si no lo es, trata cada emisión como real.
 
