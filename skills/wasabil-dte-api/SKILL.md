@@ -39,17 +39,7 @@ En sandbox ningún documento pasa solo a «Emitido»: al enviarlo a emitir queda
 
 `POST /api/documents`. Campos clave: `sii_document_type_id` (39, 33, 61…), `details` (`name`, `price`, `quantity`), `issue: true` para crear y emitir en un paso, `idempotency_key`, `notification_url` para recibir por webhook el aviso cuando el documento queda emitido, y `notify_all: true` (en el body, junto a `notification_url`) si también quieres recibir los demás cambios de estado.
 
-```bash
-curl -X POST https://api.wasabil.com/api/documents \
-  -H "Authorization: Bearer $WASABIL_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "sii_document_type_id": 39,
-    "issue": true,
-    "idempotency_key": "orden-1001",
-    "details": [{ "name": "Plan mensual", "price": 11900, "quantity": 1 }]
-  }'
-```
+La emisión se hace con una petición POST a `https://api.wasabil.com/api/documents`, enviando la cabecera de autorización Bearer. El detalle de campos, ejemplos de request y response, y el resto de la API están en https://app.wasabil.com/llms.txt.
 
 - En la boleta (39) el `price` ya incluye IVA por defecto, y no se envía `document_date` (siempre es hoy). El receptor es opcional: sin `client_id` ni `receiver_rut`, se emite sin receptor.
 - La factura (33) exige `payment_method` (`contado` o `credito`) y datos del receptor; revisa el archivo del tipo.
@@ -59,7 +49,7 @@ curl -X POST https://api.wasabil.com/api/documents \
 
 1. **Siempre `idempotency_key`** en las creaciones. Emitir consume un folio y no se puede deshacer; un reintento sin clave puede terminar en dos DTE. Una clave = un documento, para siempre (usa un id estable de tu sistema, como el de la orden).
 2. **La emisión es asíncrona.** El documento queda en «Procesando» hasta que responde el SII; en sandbox ningún documento pasa solo a «Emitido»: hay que marcarlo como Emitido o Fallido (ver «Sandbox primero»). Estados: 6 Pendiente · 2 Procesando · 3 Emitido · 4 Fallido. Entérate por webhook (`notification_url`) o con `GET /api/documents/{uuid}/status`. El webhook avisa solo cuando el documento queda emitido (3 Emitido); para recibir también los demás cambios de estado (6 Pendiente, 2 Procesando, 4 Fallido) manda además `"notify_all": true` al crear el documento, o en el webhook global: sin eso, un documento fallido no te llega. No marques una venta como facturada hasta ver «Emitido».
-3. **El token va en una variable de entorno** (`WASABIL_TOKEN`), nunca en el código, en el repo ni en el frontend. La llamada a la API se hace desde el servidor.
+3. **El token de la API se guarda como variable de entorno**, nunca en el código, en el repo ni en el frontend. La llamada a la API se hace desde el servidor.
 4. **Antes de ejecutar contra una empresa que no sea sandbox, pide confirmación al usuario.** Por defecto desarrolla y prueba solo contra `99999999-K`.
 5. **Verifica la firma de los webhooks** si la empresa tiene secreto generado (ver la doc de webhooks) y responde rápido; Wasabil reintenta.
 6. No inventes campos ni códigos: si no está en la doc, no existe. Si hay dudas, lee el archivo del tipo de documento.
